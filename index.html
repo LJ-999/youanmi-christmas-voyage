@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080b11" />
+    <meta name="description" content="在幽安迷号打开圣诞礼盒，穿过舷窗寻找深空里的圣诞节。" />
+    <link rel="icon" href="data:," />
+    <title>幽安迷 · 圣诞深空号</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #080b11; color: #f9ebd9; }
+      #experience { position: fixed; inset: 0; background: #080b11; }
+      #welcome-screen { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: #080b11; }
+      #welcome-screen[hidden], #loading[hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main id="experience" data-entered="false" aria-label="幽安迷圣诞深空号">
+      <div id="viewport"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div id="safe" class="safe-frame" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div id="crosshair" hidden aria-hidden="true"></div>
+      <div id="interaction-prompt" aria-hidden="true"><span>点击</span><i>·</i><span id="interaction-action"></span></div>
+      <div id="notice" role="status" hidden></div>
+      <div id="helmet-video-overlay" class="helmet-video-overlay" role="dialog" aria-label="头盔视频" aria-modal="true" hidden>
+        <video id="helmet-video" muted playsinline preload="auto" aria-label="头盔播放的视频">
+          <source src="/helmet-video.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <button id="customizer-toggle" class="customizer-toggle" type="button" aria-expanded="false" aria-controls="customizer">✦ 控制台</button>
+      <aside id="customizer" class="customizer" aria-label="圣诞体验中控台" hidden>
+        <div class="customizer-heading"><div><small>PERSONALIZE</small><strong>圣诞体验中控台</strong></div><button id="customizer-close" class="icon-button" type="button" aria-label="收起控制台">×</button></div>
+        <section class="personalization-fields" aria-label="专属设置">
+          <label class="letter-field">飞船昵称<input id="ship-name-input" type="text" maxlength="24" value="幽安迷" placeholder="给飞船起个名字"></label>
+          <label class="letter-field">在一起的起始日<input id="anniversary-date" type="date"></label>
+        </section>
+        <label class="upload-control">添加照片 <span>糖珠会按照片数量依次展示</span><input id="photo-upload" type="file" accept="image/*" multiple></label>
+        <div id="photo-list" class="photo-list" aria-live="polite">尚未添加照片</div>
+        <label class="upload-control">更换黑胶音乐 <span>选择设备中的音频文件</span><input id="music-upload" type="file" accept="audio/*,.mp4,.mov,.webm"></label>
+        <div id="music-name" class="music-name">当前：内置圣诞旋律</div>
+        <section class="letter-editor" aria-label="编辑床头信纸">
+          <strong>编辑信纸文字</strong>
+          <label class="letter-field">标题<input id="envelope-title" type="text" maxlength="36" value="Merry Christmas"></label>
+          <label class="letter-field"><span class="message-label">内容<button id="generate-envelope-message" class="text-button" type="button">✦ 随机生成</button></span><textarea id="envelope-message" rows="3" maxlength="40">谢谢你把平常的日子变成我最珍藏的回忆。往后的冬天，我还想和你一起慢慢走过。</textarea></label>
+          <label class="letter-field">署名<input id="envelope-signature" type="text" maxlength="44" value="— from the Artemis crew"></label>
+          <span class="letter-help">掀开被角后，点击露出的信封即可查看</span>
+        </section>
+        <section class="letter-editor" aria-label="编辑抽屉回忆卡">
+          <strong>编辑抽屉照片配文</strong>
+          <label class="letter-field">标题<input id="memory-title" type="text" maxlength="36" value="我们的故事"></label>
+          <label class="letter-field"><span class="message-label">配文<button id="generate-memory-message" class="text-button" type="button">✦ 随机生成</button></span><textarea id="memory-message" rows="3" maxlength="40">遇见你以后，连星星都像是在为我们的故事闪烁。</textarea></label>
+          <label class="letter-field">署名<input id="memory-signature" type="text" maxlength="44" value="永远在你身边"></label>
+          <span class="letter-help">打开最上层抽屉后，点击照片查看这张回忆卡</span>
+        </section>
+      </aside>
+      <div id="letter-viewer" class="letter-viewer" role="dialog" aria-modal="true" aria-labelledby="letter-view-title" hidden>
+        <article class="letter-paper">
+          <button id="letter-close" class="letter-close" type="button" aria-label="关闭信纸">×</button>
+          <small id="letter-view-kicker">一封来自圣诞舱的信</small>
+          <img id="letter-view-photo" class="letter-view-photo" alt="你们的珍藏照片" hidden>
+          <h2 id="letter-view-title"></h2>
+          <p id="letter-view-message"></p>
+          <footer id="letter-view-signature"></footer>
+          <div class="letter-star" aria-hidden="true">✦　✦　✦</div>
+        </article>
+      </div>
+      <header class="masthead hud">
+        <div class="identity">
+          <span class="mark" aria-hidden="true">✧</span>
+          <div>
+            <div class="mission"><span id="ship-name-english">YOUANMI</span> / CHRISTMAS VOYAGE</div>
+            <h1><span id="ship-name-display">幽安迷</span><span> · </span>圣诞深空号</h1>
+            <div id="relationship-days" class="relationship-days" hidden></div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="director" title="播放 22 秒自动导演演示" aria-pressed="false">
+            <span class="glyph" aria-hidden="true">▷</span><span>9:16 导演演示</span>
+          </button>
+          <button id="director-wide" title="播放 24 秒宽银幕导演演示" aria-pressed="false">
+            <span class="glyph" aria-hidden="true">▷</span><span>16:9 导演演示</span>
+          </button>
+          <button id="new-year" title="在舷窗显示跨年倒计时 (N)" aria-pressed="false">
+            <span class="glyph" aria-hidden="true">✦</span><span>跨年倒计时</span><kbd>N</kbd>
+          </button>
+          <button id="frame" title="切换全画幅、9:16、16:9 安全框" aria-label="安全框 · 全画幅" aria-pressed="false">
+            <span class="frame-icon" aria-hidden="true"></span><span id="frame-label">全画幅</span>
+          </button>
+          <button id="roam" title="沉浸漫游 (F)，Esc 退出" aria-pressed="false">
+            <span>漫游</span><kbd>F</kbd>
+          </button>
+        </div>
+      </header>
+      <footer class="console hud">
+        <div class="status">
+          <span class="status-dot"></span><span id="status" aria-live="polite">圣诞舱</span
+          ><span class="status-divider"></span><span id="hint">点选舱内物件</span>
+        </div>
+        <div class="actions" aria-label="飞船控制">
+          <button id="gift" title="拆礼盒 (Space)">
+            <span class="gift-icon" aria-hidden="true"></span><span>拆礼盒</span><kbd>Space</kbd>
+          </button>
+          <button id="gravity" title="失重模式 (G)" aria-pressed="false">
+            <span class="glyph" aria-hidden="true">✧</span><span>失重</span><kbd>G</kbd>
+          </button>
+          <button id="voyage" title="穿窗 (V)" aria-pressed="false">
+            <span class="window-icon" aria-hidden="true"></span><span id="voyage-label">穿窗</span><kbd>V</kbd>
+          </button>
+          <button id="wire" title="工程视图 (E)" aria-pressed="false">
+            <span>工程</span><kbd>E</kbd>
+          </button>
+          <button id="hide" title="隐藏界面 (H)" aria-label="隐藏界面">
+            <span class="eye-icon" aria-hidden="true"></span><kbd>H</kbd>
+          </button>
+        </div>
+        <progress id="timeline" max="22" value="0" hidden aria-label="导演演示进度"></progress>
+      </footer>
+      <button id="restore" aria-label="恢复界面" title="恢复界面 (H)" hidden></button>
+      <div id="loading" class="loading" role="status" hidden><span>✧</span> 正在点亮圣诞舱</div>
+      <section id="welcome-screen" class="welcome-screen" data-state="open" aria-labelledby="welcome-title">
+        <div class="welcome-card">
+          <div class="welcome-emblem" aria-hidden="true">✧</div>
+          <p class="welcome-overline">YOUANMI / CHRISTMAS VOYAGE</p>
+          <p class="welcome-kicker">一段属于你们的深空旅程</p>
+          <h2 id="welcome-title">欢迎登上 <span id="welcome-ship-name">幽安迷</span></h2>
+          <p class="welcome-intro">这里收藏着圣诞、星光与彼此的回忆。先了解几个简单操作，再一起启程。</p>
+          <div class="welcome-controls" aria-label="飞船交互说明">
+            <div class="welcome-control"><kbd>F</kbd><span><strong>沉浸漫游</strong><small>进入或退出第一人称漫游</small></span></div>
+            <div class="welcome-control"><kbd>W A S D</kbd><span><strong>舱内移动</strong><small>前后左右漫步；右键拖动环顾</small></span></div>
+            <div class="welcome-control"><kbd>Space</kbd><span><strong>拆开礼盒</strong><small>打开礼物，看看藏着什么惊喜</small></span></div>
+            <div class="welcome-control"><kbd>G</kbd><span><strong>失重模式</strong><small>让礼物与糖珠漂浮起来</small></span></div>
+            <div class="welcome-control"><kbd>V</kbd><span><strong>穿越舷窗</strong><small>在圣诞舱与深空之间往返</small></span></div>
+            <div class="welcome-control"><kbd>N</kbd><span><strong>跨年倒计时</strong><small>在舷窗播放跨年倒计时</small></span></div>
+            <div class="welcome-control"><kbd>H</kbd><span><strong>隐藏 / 恢复界面</strong><small>收起或重新显示飞船操作界面</small></span></div>
+            <div class="welcome-control"><kbd>点击</kbd><span><strong>探索舱内物件</strong><small>打开抽屉与信封、播放黑胶、查看头盔视频</small></span></div>
+          </div>
+          <p class="welcome-personalize">打开右上角控制台，可添加你们的照片与音乐，编辑飞船昵称、纪念日和回忆文字。</p>
+          <button id="enter-ship" class="enter-ship" type="button" disabled><span aria-hidden="true">✧</span> 进入飞船 <span aria-hidden="true">✧</span></button>
+          <p id="welcome-footnote" class="welcome-footnote">建议戴上耳机 · 按 Esc 退出沉浸漫游</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
