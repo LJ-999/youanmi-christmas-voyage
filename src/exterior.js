@@ -159,7 +159,7 @@ function wedge(parent, m) {
   }
   const plate = sign(
     parent,
-    ['ARTEMIS', '07  /  CHRISTMAS VOYAGE'],
+    ['YOUANMI', '07  /  CHRISTMAS VOYAGE'],
     [0, 0.809, 2.39],
     [2.58, 0.68],
     '#f1d5a7',
@@ -215,7 +215,7 @@ function bridge(parent, m) {
   }
   const badge = sign(
     parent,
-    ['ARTEMIS', '07  /  OBSERVATION VESSEL'],
+    ['YOUANMI', '07  /  OBSERVATION VESSEL'],
     [0, 4.225, slope(4.225) + 0.093],
     [2.44, 0.42],
     '#f5dbb4',

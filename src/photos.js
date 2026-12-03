@@ -40,7 +40,7 @@ function makeCardTexture(image) {
   ctx.fillStyle = 'rgba(126, 98, 62, 0.58)';
   ctx.font = 'italic 23px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('xmas · artemis', FRAME_W / 2, FRAME_H - 25);
+  ctx.fillText('xmas · youanmi', FRAME_W / 2, FRAME_H - 25);
 
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;

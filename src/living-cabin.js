@@ -218,7 +218,7 @@ function bed(parent, moving, m) {
   let letterContent = {
     title: 'Merry Christmas',
     message: 'Wish you were here.',
-    signature: '— from the Artemis crew',
+    signature: '— from the Youanmi crew',
   };
   function paintLetter() {
     const c = cardCanvas.getContext('2d');
@@ -387,7 +387,7 @@ function screenMap(seed) {
     for (let y = 74; y < 220; y += 21) c.strokeRect(20, y, w - 40, 1);
     c.fillStyle = color;
     c.font = '17px Consolas';
-    c.fillText(['ARTEMIS / TELEMETRY', 'ORBIT / 024', 'CABIN / NOMINAL'][seed], 22, 39);
+    c.fillText(['YOUANMI / TELEMETRY', 'ORBIT / 024', 'CABIN / NOMINAL'][seed], 22, 39);
     c.font = '12px Consolas';
     c.fillText('LIFE SUPPORT    ■      LINK   07      ■    UTC', 23, 255);
     c.lineWidth = 2.6;
